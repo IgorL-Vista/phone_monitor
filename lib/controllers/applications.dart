@@ -12,9 +12,6 @@ extension SelectedAppType on AppType {
         return "User Apps";
       case AppType.system:
         return "System Apps";
-        break;
-      default:
-        return "Unknown";
     }
   }
 }

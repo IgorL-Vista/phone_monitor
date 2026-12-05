@@ -6,9 +6,7 @@ import 'package:phone_monitor/utils/native_comms.dart';
 import 'package:phone_monitor/widgets/custom_card.dart';
 
 class SensorCounter extends GetView<HomeController> {
-  const SensorCounter({
-    Key key,
-  }) : super(key: key);
+  const SensorCounter({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,25 +22,27 @@ class SensorCounter extends GetView<HomeController> {
                 color: Theme.of(context).primaryColor,
                 height: 50,
               ),
-              const SizedBox(
-                width: 10,
-              ),
+              const SizedBox(width: 10),
               FutureBuilder<Map<dynamic, dynamic>>(
-                  future: NativeComms.getSensors(),
-                  builder: (_, snapshot) {
-                    if (snapshot.hasData) {
-                      return Column(
-                        children: [
-                          Text("${snapshot.data.keys.length}",
-                              style: Get.textTheme.headline4),
-                          const Text(
-                            "Sensors Available",
-                          )
-                        ],
-                      );
-                    }
-                    return const CircularProgressIndicator();
-                  })
+                future: NativeComms.getSensors(),
+                builder: (_, snapshot) {
+                  if (snapshot.hasData) {
+                    return Column(
+                      children: [
+                        Text(
+                          "${snapshot.requireData.keys.length}",
+                          style: Get.textTheme.headlineMedium,
+                        ),
+                        const Text("Sensors Available"),
+                      ],
+                    );
+                  }
+                  if (snapshot.hasError) {
+                    return const Text('Sensors unavailable');
+                  }
+                  return const CircularProgressIndicator();
+                },
+              ),
             ],
           ),
         ),

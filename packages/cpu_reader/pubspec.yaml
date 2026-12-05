@@ -1,0 +1,19 @@
+name: cpu_reader
+description: Local Flutter embedding compatibility fork of cpu_reader.
+version: 3.0.0
+publish_to: none
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.igrik.cpu_reader
+        pluginClass: CpuReaderPlugin

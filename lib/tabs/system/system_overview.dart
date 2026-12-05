@@ -5,7 +5,7 @@ import 'package:phone_monitor/utils/constants.dart';
 import 'package:phone_monitor/widgets/custom_card.dart';
 
 class SystemOverview extends GetView<CpuController> {
-  const SystemOverview({Key key}) : super(key: key);
+  const SystemOverview({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,34 +17,19 @@ class SystemOverview extends GetView<CpuController> {
           children: [
             Column(
               children: [
-                const Icon(
-                  Icons.phone_android,
-                  size: 50,
-                  color: Colors.blue,
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
-                Text(
-                  controller.deviceInfo?.device ?? "",
-                  textScaleFactor: 1.5,
-                )
+                const Icon(Icons.phone_android, size: 50, color: Colors.blue),
+                const SizedBox(height: 10),
+                Text(controller.deviceInfo?.device ?? "", textScaleFactor: 1.5),
               ],
             ),
             Column(
               children: [
-                const Icon(
-                  Icons.android,
-                  size: 50,
-                  color: kPrimaryColor,
-                ),
-                const SizedBox(
-                  height: 10,
-                ),
+                const Icon(Icons.android, size: 50, color: kPrimaryColor),
+                const SizedBox(height: 10),
                 Text(
-                  "Android ${controller.deviceInfo?.version?.release}" ?? "",
+                  "Android ${controller.deviceInfo?.version.release ?? 'N/A'}",
                   textScaleFactor: 1.5,
-                )
+                ),
               ],
             ),
           ],

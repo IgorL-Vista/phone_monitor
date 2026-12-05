@@ -7,34 +7,39 @@ import 'package:phone_monitor/utils/ad_manager.dart';
 import 'package:phone_monitor/widgets/custom_card.dart';
 
 class Display extends StatefulWidget {
-  const Display({
-    Key key,
-  }) : super(key: key);
+  const Display({super.key});
 
   @override
   _DisplayState createState() => _DisplayState();
 }
 
 class _DisplayState extends State<Display> {
-  BannerAd _bannerAd;
+  late final BannerAd _bannerAd;
   bool _isBannerAdReady = false;
+  bool _adDisposed = false;
   @override
   void initState() {
     super.initState();
-    _bannerAd = AdManager.loadSmallBanner(() {
-      setState(() {
-        _isBannerAdReady = true;
-      });
-    }, (ad, err) {
-      _isBannerAdReady = false;
-      ad.dispose();
-    });
+    _bannerAd = AdManager.loadSmallBanner(
+      () {
+        if (!mounted) return;
+        setState(() {
+          _isBannerAdReady = true;
+        });
+      },
+      (ad, err) {
+        if (!mounted) return;
+        _isBannerAdReady = false;
+        _adDisposed = true;
+        ad.dispose();
+      },
+    );
     _bannerAd.load();
   }
 
   @override
   void dispose() {
-    _bannerAd.dispose();
+    if (!_adDisposed) _bannerAd.dispose();
     super.dispose();
   }
 
@@ -43,31 +48,32 @@ class _DisplayState extends State<Display> {
     return Container(
       padding: const EdgeInsets.all(8),
       child: CustomCard(
-        child: GetX<DashboardController>(builder: (dbController) {
-          final displayItems =
-              _buildDisplayList(dbController.wrapper.value.display);
-          return Padding(
-            padding: const EdgeInsets.all(22.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (_isBannerAdReady)
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                      width: _bannerAd.size.width.toDouble(),
-                      height: _bannerAd.size.height.toDouble(),
-                      child: AdWidget(ad: _bannerAd),
+        child: GetX<DashboardController>(
+          builder: (dbController) {
+            final display = dbController.wrapper.value.display;
+            if (display == null) {
+              return const Center(
+                child: Text('Display information unavailable'),
+              );
+            }
+            final displayItems = _buildDisplayList(display);
+            return Padding(
+              padding: const EdgeInsets.all(22.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_isBannerAdReady)
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: SizedBox(
+                        width: _bannerAd.size.width.toDouble(),
+                        height: _bannerAd.size.height.toDouble(),
+                        child: AdWidget(ad: _bannerAd),
+                      ),
                     ),
-                  ),
-                Text(
-                  "Display",
-                  style: Get.theme.textTheme.subtitle1,
-                ),
-                const Divider(
-                  height: 20,
-                ),
-                ListView.builder(
+                  Text("Display", style: Get.theme.textTheme.titleMedium),
+                  const Divider(height: 20),
+                  ListView.builder(
                     shrinkWrap: true,
                     itemCount: displayItems.length,
                     physics: const NeverScrollableScrollPhysics(),
@@ -77,14 +83,11 @@ class _DisplayState extends State<Display> {
                         children: [
                           Row(
                             children: [
-                              Text(
-                                dispKey,
-                                textScaleFactor: 1.2,
-                              ),
+                              Text(dispKey, textScaleFactor: 1.2),
                               SizedBox(
                                 width: Get.width * 0.35,
                                 child: Text(
-                                  displayItems[dispKey],
+                                  displayItems[dispKey]!,
                                   textAlign: TextAlign.left,
                                   textScaleFactor: 1.2,
                                 ),
@@ -92,16 +95,16 @@ class _DisplayState extends State<Display> {
                             ],
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           ),
-                          const SizedBox(
-                            height: 15,
-                          ),
+                          const SizedBox(height: 15),
                         ],
                       );
-                    }),
-              ],
-            ),
-          );
-        }),
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -118,6 +121,6 @@ Map<String, String> _buildDisplayList(DisplayInfo info) {
     'xDpi': '${info.xdpi.toInt().toString()} px',
     'yDpi': '${info.ydpi.toInt().toString()} px',
     'Refresh Rate': '${info.refreshRate.toInt().toString()} fps',
-    'HDR': info.isHrd ? 'Yes' : 'No'
+    'HDR': info.isHrd ? 'Yes' : 'No',
   };
 }

@@ -9,10 +9,10 @@ class UsageProgressDisplay extends StatelessWidget {
   final double value;
 
   const UsageProgressDisplay({
-    Key key,
-    @required this.title,
-    @required this.value,
-  }) : super(key: key);
+    super.key,
+    required this.title,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,11 +35,12 @@ class UsageProgressDisplay extends StatelessWidget {
                 ),
               ),
               Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    '${(value * 100).toInt()} %',
-                    style: const TextStyle(fontSize: 20),
-                  )),
+                alignment: Alignment.center,
+                child: Text(
+                  '${(value * 100).toInt()} %',
+                  style: const TextStyle(fontSize: 20),
+                ),
+              ),
             ],
           ),
         ),
@@ -47,12 +48,7 @@ class UsageProgressDisplay extends StatelessWidget {
           margin: const EdgeInsets.only(top: 5),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(fontSize: 14),
-              ),
-            ],
+            children: [Text(title, style: const TextStyle(fontSize: 14))],
           ),
         ),
       ],

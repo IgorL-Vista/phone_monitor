@@ -7,20 +7,25 @@ class AnimatedTextWidget extends StatefulWidget {
 
   @override
   _AnimatedTextWidgetState createState() => _AnimatedTextWidgetState();
-  const AnimatedTextWidget({Key key, this.staticText, this.animatedText})
-      : super(key: key);
+  const AnimatedTextWidget({
+    super.key,
+    required this.staticText,
+    required this.animatedText,
+  });
 }
 
 class _AnimatedTextWidgetState extends State<AnimatedTextWidget>
     with SingleTickerProviderStateMixin {
-  AnimationController controller;
-  Animation<String> animation;
+  late final AnimationController controller;
+  late final Animation<String> animation;
 
   @override
   void initState() {
     super.initState();
-    controller =
-        AnimationController(vsync: this, duration: const Duration(seconds: 3));
+    controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    );
     animation = TypewriterTween(end: widget.animatedText).animate(controller);
     controller.repeat();
   }
@@ -39,7 +44,9 @@ class _AnimatedTextWidgetState extends State<AnimatedTextWidget>
         return Text(
           '${widget.staticText}${animation.value}',
           style: TextStyle(
-              fontSize: 20, color: Get.isDarkMode ? Colors.blue : Colors.amber),
+            fontSize: 20,
+            color: Get.isDarkMode ? Colors.blue : Colors.amber,
+          ),
         );
       },
     );
@@ -47,12 +54,13 @@ class _AnimatedTextWidgetState extends State<AnimatedTextWidget>
 }
 
 class TypewriterTween extends Tween<String> {
-  TypewriterTween({String begin = '', String end})
-      : super(begin: begin, end: end);
+  TypewriterTween({String begin = '', required String end})
+    : super(begin: begin, end: end);
 
   @override
   String lerp(double t) {
-    var cutoff = (end.length * t).round();
-    return end.substring(0, cutoff);
+    final target = end!;
+    var cutoff = (target.length * t).round();
+    return target.substring(0, cutoff);
   }
 }

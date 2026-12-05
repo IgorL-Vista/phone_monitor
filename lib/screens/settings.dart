@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:launch_review/launch_review.dart';
-import 'package:package_info/package_info.dart';
-import 'package:phone_monitor/api/purchase_api.dart';
+import 'package:flutter/services.dart';
+import 'package:in_app_review/in_app_review.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:phone_monitor/controllers/themeController.dart';
-import 'package:phone_monitor/widgets/paywall_widget.dart';
 import 'package:settings_ui/settings_ui.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({Key key}) : super(key: key);
+  const SettingsScreen({super.key});
 
   @override
   _SettingsScreenState createState() => _SettingsScreenState();
@@ -24,12 +23,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: SettingsList(
         sections: [
           SettingsSection(
-            title: 'Theme',
+            title: const Text('Theme'),
             tiles: [
               SettingsTile.switchTile(
-                title: theme,
+                title: Text(theme),
                 leading: const Icon(Icons.phonelink_lock),
-                switchValue: lockInBackground,
+                initialValue: lockInBackground,
                 onToggle: (bool value) {
                   setState(() {
                     lockInBackground = !lockInBackground;
@@ -42,16 +41,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
           SettingsSection(
-            title: 'Misc',
+            title: const Text('Misc'),
             tiles: [
               SettingsTile(
-                  title: 'Rate',
+                  title: const Text('Rate'),
                   leading: const Icon(Icons.star),
-                  onPressed: (context) {
-                    LaunchReview.launch(
-                        androidAppId: "com.twarkapps.phone_monitor");
+                  onPressed: (context) async {
+                    try {
+                      await InAppReview.instance.openStoreListing();
+                    } on PlatformException catch (error) {
+                      debugPrint('Unable to open app store: $error');
+                      if (context.mounted) {
+                        Get.snackbar('Store unavailable', 'Could not open the app store.');
+                      }
+                    }
                   },
-                  subtitle: "Please rate the app on Play Store"),
+                  description: const Text("Please rate the app on Play Store")),
               // SettingsTile(
               //     title: 'Remove Ads',
               //     leading: const Icon(Icons.star),
@@ -78,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               //     subtitle: "Remove ads and support the developer")
             ],
           ),
-          CustomSection(
+          CustomSettingsSection(
             child: Column(
               children: [
                 const Padding(
@@ -93,7 +98,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     builder: (context, snapshot) {
                       if (snapshot.hasData) {
                         return Text(
-                          'Version: ${snapshot.data.version}',
+                          'Version: ${snapshot.requireData.version}',
                           style: const TextStyle(color: Color(0xFF777777)),
                         );
                       }

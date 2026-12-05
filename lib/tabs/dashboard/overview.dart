@@ -8,7 +8,7 @@ import 'package:phone_monitor/widgets/progress_with_percentage.dart';
 import 'package:phone_monitor/widgets/usage_progress_display.dart';
 
 class DashboardOverview extends GetView<DashboardController> {
-  const DashboardOverview({Key key}) : super(key: key);
+  const DashboardOverview({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,27 +17,28 @@ class DashboardOverview extends GetView<DashboardController> {
         padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 10),
         child: Column(
           children: [
-            Obx(() => Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    UsageProgressDisplay(
-                        title: "Memory",
-                        value: controller.wrapper.value.totalRamUsage / 100),
-                    UsageProgressDisplay(
-                      title: "Battery",
-                      value:
-                          controller.wrapper.value.battery.batteryLevel / 100,
-                    ),
-                    UsageProgressDisplay(
-                      title: "Storage",
-                      value:
-                          controller.wrapper.value.diskSpaceUsedInPersent / 100,
-                    )
-                  ],
-                )),
-            const Divider(
-              height: 30,
+            Obx(
+              () => Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  UsageProgressDisplay(
+                    title: "Memory",
+                    value: controller.wrapper.value.totalRamUsage / 100,
+                  ),
+                  if (controller.wrapper.value.battery.batteryLevel
+                      case final int level)
+                    UsageProgressDisplay(title: "Battery", value: level / 100)
+                  else
+                    const Text('Battery: N/A'),
+                  UsageProgressDisplay(
+                    title: "Storage",
+                    value:
+                        controller.wrapper.value.diskSpaceUsedInPersent / 100,
+                  ),
+                ],
+              ),
             ),
+            const Divider(height: 30),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -48,52 +49,46 @@ class DashboardOverview extends GetView<DashboardController> {
                       size: 40,
                       color: Colors.blue,
                     ),
-                    const SizedBox(
-                      height: 5,
+                    const SizedBox(height: 5),
+                    Obx(
+                      () => Text(
+                        controller.deviceInfo?.device ?? "",
+                        textScaleFactor: 1.5,
+                      ),
                     ),
-                    Obx(() => Text(
-                          controller.deviceInfo?.device ?? "",
-                          textScaleFactor: 1.5,
-                        ))
                   ],
                 ),
                 Column(
                   children: [
-                    const Icon(
-                      Icons.android,
-                      size: 40,
-                      color: kPrimaryColor,
+                    const Icon(Icons.android, size: 40, color: kPrimaryColor),
+                    const SizedBox(height: 5),
+                    Obx(
+                      () => Text(
+                        "Android ${controller.deviceInfo?.version.release ?? 'N/A'}",
+                        textScaleFactor: 1.5,
+                      ),
                     ),
-                    const SizedBox(
-                      height: 5,
-                    ),
-                    Obx(() => Text(
-                          "Android ${controller.deviceInfo?.version?.release}" ??
-                              "",
-                          textScaleFactor: 1.5,
-                        ))
                   ],
                 ),
               ],
             ),
-            const Divider(
-              height: 30,
-            ),
+            const Divider(height: 30),
             Row(
               children: [
                 Flexible(
-                    child: GetX<CpuController>(
-                  builder: (cpuController) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: ProgressWithPercentage(
-                      value: cpuController?.overallUsage?.overAll ?? 0.0,
-                      title: "Overall Cpu Usage",
-                      height: 16,
+                  child: GetX<CpuController>(
+                    builder: (cpuController) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: ProgressWithPercentage(
+                        value: cpuController.overallUsage.overAll,
+                        title: "Overall Cpu Usage",
+                        height: 16,
+                      ),
                     ),
                   ),
-                )),
+                ),
               ],
-            )
+            ),
           ],
         ),
       ),

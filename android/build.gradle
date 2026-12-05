@@ -1,21 +1,45 @@
-buildscript {
-    ext.kotlin_version = '1.3.50'
-    repositories {
-        google()
-        jcenter()
-    }
-
-    dependencies {
-        classpath 'com.android.tools.build:gradle:4.0.1'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.google.gms:google-services:4.3.3'
-    }
-}
-
 allprojects {
     repositories {
         google()
-        jcenter()
+        mavenCentral()
+    }
+}
+
+def flutterCompileSdkVersion = 36
+subprojects { subproject ->
+    // Older plugins pin an SDK below the requirements of current AndroidX.
+    subproject.beforeEvaluate {
+        subproject.afterEvaluate {
+            if (subproject.plugins.hasPlugin('com.android.library')) {
+                def androidExtension = subproject.extensions.getByName('android')
+                if (androidExtension.compileSdk == null ||
+                    androidExtension.compileSdk < flutterCompileSdkVersion) {
+                    androidExtension.compileSdk = flutterCompileSdkVersion
+                }
+            }
+        }
+    }
+    subproject.plugins.withId('com.android.library') {
+        def androidExtension = subproject.extensions.getByName('android')
+        if (androidExtension.compileSdk == null) {
+            androidExtension.compileSdk = flutterCompileSdkVersion
+        }
+        if (androidExtension.namespace == null) {
+            def manifest = subproject.file('src/main/AndroidManifest.xml')
+            if (manifest.exists()) {
+                def packageAttribute = manifest.getText('UTF-8') =~ /<manifest[^>]*\bpackage=["']([^"']+)["']/
+                if (packageAttribute.find()) {
+                    androidExtension.namespace = packageAttribute.group(1)
+                }
+            }
+            // Legacy plugins may omit Kotlin's target while specifying a Java target.
+            subproject.afterEvaluate {
+                subproject.tasks.matching { it.name.startsWith('compile') && it.name.endsWith('Kotlin') }
+                    .configureEach {
+                        kotlinOptions.jvmTarget = androidExtension.compileOptions.targetCompatibility.toString()
+                    }
+            }
+        }
     }
 }
 
@@ -27,6 +51,6 @@ subprojects {
     project.evaluationDependsOn(':app')
 }
 
-task clean(type: Delete) {
+tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }

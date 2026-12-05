@@ -6,7 +6,7 @@ import 'package:phone_monitor/controllers/homeController.dart';
 import 'package:phone_monitor/widgets/custom_card.dart';
 
 class DisplayCard extends GetView<DashboardController> {
-  const DisplayCard({Key key}) : super(key: key);
+  const DisplayCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,68 +21,67 @@ class DisplayCard extends GetView<DashboardController> {
               Column(
                 children: [
                   Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: SvgPicture.asset(
-                        'assets/icons/screen_measure.svg',
-                        height: 35,
-                      ))
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                    child: SvgPicture.asset(
+                      'assets/icons/screen_measure.svg',
+                      height: 35,
+                    ),
+                  ),
                 ],
               ),
-              SizedBox(
-                width: Get.width * 0.05,
-              ),
+              SizedBox(width: Get.width * 0.05),
               Flexible(
-                child: Obx(() => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Screen Height', textScaleFactor: 1.2),
-                            Text(
-                                "${controller.wrapper.value.display.heightPixels} px",
-                                textScaleFactor: 1.2)
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Screen Width', textScaleFactor: 1.2),
-                            Text(
-                                "${controller.wrapper.value.display.widthPixels} px",
-                                textScaleFactor: 1.2)
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Density', textScaleFactor: 1.2),
-                            Text(
-                                "${controller.wrapper.value.display.densityDpi} ppi",
-                                textScaleFactor: 1.2)
-                          ],
-                        ),
-                        const SizedBox(
-                          height: 5,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('Screen Size', textScaleFactor: 1.2),
-                            Text(
-                                "${controller.wrapper.value.display.screenSize} inch",
-                                textScaleFactor: 1.2)
-                          ],
-                        )
-                      ],
-                    )),
-              )
+                child: Obx(
+                  () => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Screen Height', textScaleFactor: 1.2),
+                          Text(
+                            "${controller.wrapper.value.display?.heightPixels ?? 'N/A'} px",
+                            textScaleFactor: 1.2,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Screen Width', textScaleFactor: 1.2),
+                          Text(
+                            "${controller.wrapper.value.display?.widthPixels ?? 'N/A'} px",
+                            textScaleFactor: 1.2,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Density', textScaleFactor: 1.2),
+                          Text(
+                            "${controller.wrapper.value.display?.densityDpi ?? 'N/A'} ppi",
+                            textScaleFactor: 1.2,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Screen Size', textScaleFactor: 1.2),
+                          Text(
+                            "${controller.wrapper.value.display?.screenSize ?? 'N/A'} inch",
+                            textScaleFactor: 1.2,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),

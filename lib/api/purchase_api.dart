@@ -1,4 +1,5 @@
-import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 class PurchaseApi {
@@ -9,9 +10,9 @@ class PurchaseApi {
 
   static const allIds = [adsRemoval, adsRemovalAndSupport];
 
-  static Future init({String id}) async {
-    await Purchases.setDebugLogsEnabled(true);
-    await Purchases.setup(_apiKey, appUserId: id);
+  static Future<void> init({required String id}) async {
+    await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.warn);
+    await Purchases.configure(PurchasesConfiguration(_apiKey)..appUserID = id);
   }
 
   static Future<List<Offering>> fetchOffersByIds(List<String> ids) async {
@@ -20,25 +21,25 @@ class PurchaseApi {
   }
 
   static Future<List<Offering>> fetchOffers({bool all = true}) async {
-    try {
-      final offerings = await Purchases.getOfferings();
+    final offerings = await Purchases.getOfferings();
 
-      if (!all) {
-        final current = offerings.current;
-        return current == null ? [] : [current];
-      }
-      return offerings.all.values.toList();
-    } catch (e) {
-      return [];
+    if (!all) {
+      final current = offerings.current;
+      return current == null ? [] : [current];
     }
+    return offerings.all.values.toList();
   }
 
   static Future<bool> purchasePackage(Package package) async {
     try {
-      await Purchases.purchasePackage(package);
+      await Purchases.purchase(PurchaseParams.package(package));
       return true;
-    } catch (e) {
-      return false;
+    } on PlatformException catch (error) {
+      if (PurchasesErrorHelper.getErrorCode(error) ==
+          PurchasesErrorCode.purchaseCancelledError) {
+        return false;
+      }
+      rethrow;
     }
   }
 }
