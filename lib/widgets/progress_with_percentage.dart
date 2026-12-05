@@ -5,8 +5,12 @@ class ProgressWithPercentage extends StatelessWidget {
   final double value;
   final String title;
   final double height;
-  const ProgressWithPercentage({Key key, this.value, this.title, this.height})
-      : super(key: key);
+  const ProgressWithPercentage({
+    super.key,
+    required this.value,
+    required this.title,
+    required this.height,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -15,23 +19,15 @@ class ProgressWithPercentage extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(title,
-                style: TextStyle(
-                  fontSize: height,
-                )),
-            Text('$value%',
-                style: TextStyle(
-                  fontSize: height,
-                ))
+            Text(title, style: TextStyle(fontSize: height)),
+            Text('$value%', style: TextStyle(fontSize: height)),
           ],
         ),
-        const SizedBox(
-          height: 10,
-        ),
+        const SizedBox(height: 10),
         CustomProgressIndicator(
           type: ProgressIndicatorType.linear,
           value: value / 100,
-        )
+        ),
       ],
     );
   }

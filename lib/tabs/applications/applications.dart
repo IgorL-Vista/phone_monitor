@@ -5,7 +5,7 @@ import 'package:phone_monitor/controllers/applications.dart';
 import 'package:phone_monitor/widgets/custom_card.dart';
 
 class Applications extends StatefulWidget {
-  const Applications({Key key}) : super(key: key);
+  const Applications({super.key});
 
   @override
   _ApplicationsState createState() => _ApplicationsState();
@@ -78,6 +78,7 @@ class _ApplicationsState extends State<Applications> {
                                     onPressed: () async {
                                       final canOpen = await DeviceApps.openApp(
                                           filteredApps[index].packageName);
+                                      if (!context.mounted) return;
                                       if (!canOpen) {
                                         Navigator.of(context).pop(true);
                                         Get.snackbar("Sorry",
@@ -127,33 +128,33 @@ class _ApplicationsState extends State<Applications> {
       mainAxisSize: MainAxisSize.max,
       children: [
         Text("${filteredApps.length}",
-            style: Get.theme.textTheme.bodyText2.copyWith(fontSize: 14)),
+            style: Get.theme.textTheme.bodyMedium?.copyWith(fontSize: 14)),
         const SizedBox(
           width: 30,
         ),
-        Obx(() => DropdownButton(
+        Obx(() => DropdownButton<AppType>(
               value: appController.appType,
               items: [
                 DropdownMenuItem(
                     child: Text(AppType.all.displayValue,
-                        style: Get.theme.textTheme.bodyText1
-                            .copyWith(fontSize: 16)),
+                        style: Get.theme.textTheme.bodyLarge
+                            ?.copyWith(fontSize: 16)),
                     value: AppType.all),
                 DropdownMenuItem(
                   child: Text(AppType.user.displayValue,
                       style:
-                          Get.theme.textTheme.bodyText1.copyWith(fontSize: 16)),
+                          Get.theme.textTheme.bodyLarge?.copyWith(fontSize: 16)),
                   value: AppType.user,
                 ),
                 DropdownMenuItem(
                   child: Text(AppType.system.displayValue,
                       style:
-                          Get.theme.textTheme.bodyText1.copyWith(fontSize: 16)),
+                          Get.theme.textTheme.bodyLarge?.copyWith(fontSize: 16)),
                   value: AppType.system,
                 )
               ],
               onChanged: (value) {
-                appController.setAppType(value);
+                if (value != null) appController.setAppType(value);
               },
             )),
         Expanded(
@@ -162,7 +163,7 @@ class _ApplicationsState extends State<Applications> {
               child: IconButton(
                   icon: Icon(
                     Icons.search,
-                    color: Theme.of(context).textTheme.bodyText2.color,
+                    color: Theme.of(context).textTheme.bodyMedium?.color,
                   ),
                   onPressed: () {
                     setState(() {
@@ -191,8 +192,6 @@ class _ApplicationsState extends State<Applications> {
             .where((app) =>
                 !app.systemApp & app.appName.toLowerCase().contains(filter))
             .toList();
-      default:
-        return [];
     }
   }
 
@@ -214,7 +213,7 @@ class _ApplicationsState extends State<Applications> {
         IconButton(
           icon: Icon(
             Icons.close,
-            color: Theme.of(context).textTheme.bodyText2.color,
+            color: Theme.of(context).textTheme.bodyMedium?.color,
           ),
           onPressed: () {
             setState(() {

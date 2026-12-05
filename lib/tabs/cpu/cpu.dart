@@ -8,33 +8,40 @@ import 'package:phone_monitor/tabs/cpu/temp_chart.dart';
 import 'package:phone_monitor/utils/ad_manager.dart';
 
 class CpuTab extends StatefulWidget {
-  const CpuTab({Key key}) : super(key: key);
+  const CpuTab({super.key});
 
   @override
   _CpuTabState createState() => _CpuTabState();
 }
 
 class _CpuTabState extends State<CpuTab> {
-  BannerAd _bannerAd;
+  late final BannerAd _bannerAd;
   bool _isBannerAdReady = false;
+  bool _adDisposed = false;
   @override
   void initState() {
     super.initState();
-    _bannerAd = AdManager.loadSmallBanner(() {
-      setState(() {
-        _isBannerAdReady = true;
-      });
-    }, (ad, err) {
-      _isBannerAdReady = false;
-      ad.dispose();
-    });
+    _bannerAd = AdManager.loadSmallBanner(
+      () {
+        if (!mounted) return;
+        setState(() {
+          _isBannerAdReady = true;
+        });
+      },
+      (ad, err) {
+        if (!mounted) return;
+        _isBannerAdReady = false;
+        _adDisposed = true;
+        ad.dispose();
+      },
+    );
 
     _bannerAd.load();
   }
 
   @override
   void dispose() {
-    _bannerAd.dispose();
+    if (!_adDisposed) _bannerAd.dispose();
 
     super.dispose();
   }
@@ -61,7 +68,7 @@ class _CpuTabState extends State<CpuTab> {
             const Charts(),
             CpuController.to.cpuInfo.cpuTemperature != -1
                 ? const TemperatureChart()
-                : const SizedBox()
+                : const SizedBox(),
           ],
         ),
       ),

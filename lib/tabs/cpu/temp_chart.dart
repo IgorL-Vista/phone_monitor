@@ -1,42 +1,35 @@
 import 'dart:async';
 
+import 'package:cpu_reader/cpuinfo.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:mp_chart/mp/chart/line_chart.dart';
 import 'package:phone_monitor/controllers/cpu_controller.dart';
-
-import '../../widgets/chart_controller.dart';
-import '../../widgets/custom_card.dart';
+import 'package:phone_monitor/widgets/custom_card.dart';
+import 'package:phone_monitor/widgets/history_chart.dart';
 
 class TemperatureChart extends StatefulWidget {
-  const TemperatureChart({Key key}) : super(key: key);
+  const TemperatureChart({super.key});
 
   @override
-  _TemperatureChartState createState() => _TemperatureChartState();
+  State<TemperatureChart> createState() => _TemperatureChartState();
 }
 
 class _TemperatureChartState extends State<TemperatureChart> {
-  ChartController chartController;
-  StreamSubscription _streamSubscription;
+  late final StreamSubscription<CpuInfo> _streamSubscription;
   var temperature = 0.0;
-  var initRun = true;
 
   @override
   void initState() {
     super.initState();
-    chartController = _initCharts();
     _streamSubscription = CpuController.to.stream.listen((cpuData) {
-      if (initRun) {
-        for (var freq in tempCache) {
-          chartController.addEntry(freq);
-        }
-        initRun = false;
+      final currentTemperature = cpuData.cpuTemperature;
+      if (currentTemperature == null || !currentTemperature.isFinite) {
+        debugPrint('Unable to update CPU chart: invalid temperature data.');
+        return;
       }
-      var currentTemperature = cpuData.cpuTemperature;
       while (tempCache.length >= 100) {
         tempCache.removeFirst();
       }
-      chartController.addEntry(currentTemperature);
       tempCache.addLast(currentTemperature);
       setState(() {
         temperature = currentTemperature;
@@ -45,24 +38,8 @@ class _TemperatureChartState extends State<TemperatureChart> {
   }
 
   @override
-  void didUpdateWidget(Widget oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    chartController = _initCharts();
-  }
-
-  ChartController _initCharts() {
-    return ChartController(
-        configuration: ChartControllerConfiguration(
-            backgroundColor: Get.theme.scaffoldBackgroundColor,
-            chartsColor: Get.theme.primaryColor,
-            minY: 10,
-            maxY: 75));
-  }
-
-  @override
   void dispose() {
     _streamSubscription.cancel();
-    _streamSubscription = null;
     super.dispose();
   }
 
@@ -77,29 +54,30 @@ class _TemperatureChartState extends State<TemperatureChart> {
               width: double.infinity,
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
-                direction: Axis.horizontal,
                 children: [
                   Text(
-                    "Cpu Temparature",
-                    style: Get.theme.textTheme.subtitle1,
+                    'Cpu Temparature',
+                    style: Get.theme.textTheme.titleMedium,
                   ),
                   Text(
                     '$temperature °C',
-                    style: Get.theme.textTheme.subtitle1,
+                    style: Get.theme.textTheme.titleMedium,
                   ),
                 ],
               ),
             ),
-            const Divider(
-              height: 20,
-            ),
+            const Divider(height: 20),
             SizedBox(
-                height: 150,
-                child: ClipRRect(
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(10),
-                    ),
-                    child: LineChart(chartController.controller)))
+              height: 150,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(10)),
+                child: HistoryChart(
+                  values: tempCache.toList(),
+                  minY: 10,
+                  maxY: 75,
+                ),
+              ),
+            ),
           ],
         ),
       ),

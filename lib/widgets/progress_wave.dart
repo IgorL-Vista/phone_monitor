@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class WaveWidget extends StatelessWidget {
-  const WaveWidget({Key key}) : super(key: key);
+  const WaveWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -12,10 +12,7 @@ class WaveWidget extends StatelessWidget {
           circleColor: Colors.white,
           progress: 0.6,
           child: Center(
-            child: Text(
-              '60%',
-              style: TextStyle(color: Colors.white),
-            ),
+            child: Text('60%', style: TextStyle(color: Colors.white)),
           ),
         ),
       ),
@@ -31,12 +28,12 @@ class WaveBall extends StatefulWidget {
   final Color foregroundColor;
   final Color backgroundColor;
   final Color circleColor;
-  final Widget child;
+  final Widget? child;
   final double range;
   final Duration duration;
 
   const WaveBall({
-    Key key,
+    super.key,
     this.size = 150.0,
     this.progress = 0.0,
     this.foregroundColor = Colors.blue,
@@ -45,22 +42,18 @@ class WaveBall extends StatefulWidget {
     this.child,
     this.duration = const Duration(seconds: 2),
     this.range = 10.0,
-  })  : assert(progress >= 0.0 && progress <= 1.0),
-        super(key: key);
+  }) : assert(progress >= 0.0 && progress <= 1.0);
 
   @override
   _WaveBallState createState() => _WaveBallState();
 }
 
 class _WaveBallState extends State<WaveBall> with TickerProviderStateMixin {
-  AnimationController controller;
+  late final AnimationController controller;
   @override
   void initState() {
     super.initState();
-    controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    controller = AnimationController(vsync: this, duration: widget.duration);
     controller.repeat();
   }
 
@@ -74,7 +67,7 @@ class _WaveBallState extends State<WaveBall> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: controller,
-      builder: (BuildContext context, Widget child) {
+      builder: (BuildContext context, Widget? child) {
         return Container(
           constraints: BoxConstraints.tightFor(
             height: widget.size,
@@ -106,14 +99,14 @@ class WaveBallPainter extends CustomPainter {
   final Color circleColor;
 
   WaveBallPainter({
-    this.foregroundColor,
-    this.circleColor,
-    this.backgroundColor,
-    this.animationValue,
+    required this.foregroundColor,
+    required this.circleColor,
+    required this.backgroundColor,
+    required this.animationValue,
     this.progress = 0.0,
     this.range = 10.0,
-  })  : assert(animationValue >= 0.0 && animationValue <= 1.0),
-        assert(progress >= 0.0 && progress <= 1.0);
+  }) : assert(animationValue >= 0.0 && animationValue <= 1.0),
+       assert(progress >= 0.0 && progress <= 1.0);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -127,8 +120,9 @@ class WaveBallPainter extends CustomPainter {
     path.lineTo(0 - translateX, levelHeight);
     for (int i = 1; i <= waveCount; i++) {
       double controllerX = specWidget * (i * 2 - 1) - translateX;
-      double controllerY =
-          i % 2 == 0 ? levelHeight - range : levelHeight + range;
+      double controllerY = i % 2 == 0
+          ? levelHeight - range
+          : levelHeight + range;
       double toX = specWidget * (2 * i) - translateX;
       path.quadraticBezierTo(controllerX, controllerY, toX, levelHeight);
     }
@@ -140,8 +134,9 @@ class WaveBallPainter extends CustomPainter {
     path2.lineTo(0 - translateX2, levelHeight);
     for (int i = 1; i <= waveCount; i++) {
       double controllerX = specWidget * (i * 2 - 1) - translateX2;
-      double controllerY =
-          i % 2 != 0 ? levelHeight - range : levelHeight + range;
+      double controllerY = i % 2 != 0
+          ? levelHeight - range
+          : levelHeight + range;
       double toX = specWidget * (2 * i) - translateX2;
 
       path2.quadraticBezierTo(controllerX, controllerY, toX, levelHeight);
@@ -150,9 +145,12 @@ class WaveBallPainter extends CustomPainter {
     path2.close();
 
     Path path3 = Path();
-    path3.addOval(Rect.fromCircle(
+    path3.addOval(
+      Rect.fromCircle(
         center: Offset(size.width / 2, size.height / 2),
-        radius: size.width / 2));
+        radius: size.width / 2,
+      ),
+    );
     path3.close();
 
     canvas.clipPath(path3, doAntiAlias: true);
@@ -164,7 +162,10 @@ class WaveBallPainter extends CustomPainter {
 
     mPaint.color = circleColor;
     canvas.drawCircle(
-        Offset(size.width / 2, size.height / 2), size.width / 2, mPaint);
+      Offset(size.width / 2, size.height / 2),
+      size.width / 2,
+      mPaint,
+    );
 
     mPaint.color = backgroundColor;
     canvas.drawPath(path2, mPaint);

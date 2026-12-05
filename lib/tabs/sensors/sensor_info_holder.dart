@@ -2,22 +2,45 @@ import 'package:flutter/material.dart';
 import 'package:phone_monitor/widgets/custom_card.dart';
 
 class SensorInfoHolder {
+  factory SensorInfoHolder.fromMap(Map<String, String> data) {
+    String field(String key) =>
+        data[key] ?? (throw FormatException('Missing sensor field: $key'));
+    return SensorInfoHolder(
+      field('name'),
+      field('type'),
+      field('vendorName'),
+      field('version'),
+      field('power'),
+      field('resolution'),
+      field('maxRange'),
+      field('maxDelay'),
+      field('minDelay'),
+      field('reportingMode'),
+      field('isWakeup'),
+      field('isDynamic'),
+      field('highestDirectReportRateValue'),
+      field('fifoMaxEventCount'),
+      field('fifoReservedEventCount'),
+    );
+  }
+
   SensorInfoHolder(
-      this.name,
-      this.type,
-      this.vendorName,
-      this.version,
-      this.power,
-      this.resolution,
-      this.maxRange,
-      this.maxDelay,
-      this.minDelay,
-      this.reportingMode,
-      this.isWakeup,
-      this.isDynamic,
-      this.highestDirectReportRateValue,
-      this.fifoMaxEventCount,
-      this.fifoReservedEventCount) {
+    this.name,
+    this.type,
+    this.vendorName,
+    this.version,
+    this.power,
+    this.resolution,
+    this.maxRange,
+    this.maxDelay,
+    this.minDelay,
+    this.reportingMode,
+    this.isWakeup,
+    this.isDynamic,
+    this.highestDirectReportRateValue,
+    this.fifoMaxEventCount,
+    this.fifoReservedEventCount,
+  ) {
     type = '${_getTypeToName(type)} ($type)';
   }
   String name;
@@ -37,27 +60,28 @@ class SensorInfoHolder {
   String fifoReservedEventCount;
   String _getTypeToName(String type) {
     return <String, String>{
-      '1': 'Accelerometer',
-      '35': 'Uncalibrated Accelerometer',
-      '9': 'Gravity',
-      '10': 'Linear Acceleration',
-      '2': 'Magnetic Field',
-      '3': 'Orientation',
-      '4': 'Gyroscope',
-      '16': 'Uncalibrated Gyroscope',
-      '31': 'Heeat Beat',
-      '5': 'Ambient Light',
-      '6': 'Atmospheric Pressure',
-      '8': 'Proximity',
-      '11': 'Rotation Vector',
-      '15': 'Game Rotation Vector',
-      '20': 'Geo Magnetic Rotaion Vector',
-      '12': 'Relative Humidity',
-      '13': 'Ambient Room Temperature',
-      '29': 'Stationary Detect',
-      '30': 'Motion Detect',
-      '34': 'Low Latency Off Body Detect',
-    }[type];
+          '1': 'Accelerometer',
+          '35': 'Uncalibrated Accelerometer',
+          '9': 'Gravity',
+          '10': 'Linear Acceleration',
+          '2': 'Magnetic Field',
+          '3': 'Orientation',
+          '4': 'Gyroscope',
+          '16': 'Uncalibrated Gyroscope',
+          '31': 'Heeat Beat',
+          '5': 'Ambient Light',
+          '6': 'Atmospheric Pressure',
+          '8': 'Proximity',
+          '11': 'Rotation Vector',
+          '15': 'Game Rotation Vector',
+          '20': 'Geo Magnetic Rotaion Vector',
+          '12': 'Relative Humidity',
+          '13': 'Ambient Room Temperature',
+          '29': 'Stationary Detect',
+          '30': 'Motion Detect',
+          '34': 'Low Latency Off Body Detect',
+        }[type] ??
+        'Unknown';
   }
 
   List<Widget> displaySensorData() {
@@ -68,174 +92,102 @@ class SensorInfoHolder {
           Text(
             name,
             style: const TextStyle(
-                color: Colors.blue, fontStyle: FontStyle.italic),
+              color: Colors.blue,
+              fontStyle: FontStyle.italic,
+            ),
           ),
           Text(
             vendorName,
             style: TextStyle(
-                color: Colors.greenAccent[400], fontWeight: FontWeight.bold),
-          )
+              color: Colors.greenAccent[400],
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
-      const Divider(
-        height: 14.0,
-        color: Colors.black54,
+      const Divider(height: 14.0, color: Colors.black54),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[const Text('Type'), Text(type)],
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[const Text('Version'), Text(version)],
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[const Text('Power'), Text('$power mA')],
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[const Text('Resolution'), Text('$resolution unit')],
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[const Text('Maximum Range'), Text('$maxRange unit')],
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[const Text('Maximum Delay'), Text('$maxDelay s')],
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[const Text('Minimum Delay'), Text('$minDelay s')],
       ),
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          const Text(
-            'Type',
-          ),
-          Text(
-            type,
-          ),
-        ],
-      ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          const Text(
-            'Version',
-          ),
-          Text(
-            version,
-          ),
-        ],
-      ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          const Text(
-            'Power',
-          ),
-          Text(
-            '$power mA',
-          ),
-        ],
-      ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          const Text(
-            'Resolution',
-          ),
-          Text(
-            '$resolution unit',
-          ),
-        ],
-      ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          const Text(
-            'Maximum Range',
-          ),
-          Text(
-            '$maxRange unit',
-          ),
-        ],
-      ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          const Text(
-            'Maximum Delay',
-          ),
-          Text(
-            '$maxDelay s',
-          ),
-        ],
-      ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          const Text(
-            'Minimum Delay',
-          ),
-          Text(
-            '$minDelay s',
-          ),
-        ],
-      ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          const Text(
-            'Reporting Mode',
-          ),
+          const Text('Reporting Mode'),
           Text(
             <String, String>{
-              '0': 'Continuous',
-              '1': 'On Change',
-              '2': 'One Shot',
-              '3': 'Special Trigger',
-              'NA': 'NA',
-            }[reportingMode],
+                  '0': 'Continuous',
+                  '1': 'On Change',
+                  '2': 'One Shot',
+                  '3': 'Special Trigger',
+                  'NA': 'NA',
+                }[reportingMode] ??
+                'Unknown ($reportingMode)',
           ),
         ],
       ),
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          const Text(
-            'Wake Up',
-          ),
-          Text(
-            capitalize(isWakeup),
-          ),
-        ],
+        children: <Widget>[const Text('Wake Up'), Text(capitalize(isWakeup))],
+      ),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[const Text('Dynamic'), Text(capitalize(isDynamic))],
       ),
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          const Text(
-            'Dynamic',
-          ),
-          Text(
-            capitalize(isDynamic),
-          ),
-        ],
-      ),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          const Text(
-            'Highest Direct Report Rate Value',
-          ),
+          const Text('Highest Direct Report Rate Value'),
           Text(
             <String, String>{
-              '0': 'Unsupported',
-              '1': 'Normal',
-              '2': 'Fast',
-              '3': 'Very Fast',
-              'NA': 'NA',
-            }[highestDirectReportRateValue],
+                  '0': 'Unsupported',
+                  '1': 'Normal',
+                  '2': 'Fast',
+                  '3': 'Very Fast',
+                  'NA': 'NA',
+                }[highestDirectReportRateValue] ??
+                'Unknown ($highestDirectReportRateValue)',
           ),
         ],
       ),
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          const Text(
-            'Fifo Max Event Count',
-          ),
-          Text(
-            fifoMaxEventCount,
-          ),
+          const Text('Fifo Max Event Count'),
+          Text(fifoMaxEventCount),
         ],
       ),
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          const Text(
-            'Fifo Reserved Event Count',
-          ),
-          Text(
-            fifoReservedEventCount,
-          ),
+          const Text('Fifo Reserved Event Count'),
+          Text(fifoReservedEventCount),
         ],
-      )
+      ),
     ];
   }
 
@@ -262,35 +214,29 @@ class Accelerometer {
   Widget getCard() {
     return CustomCard(
       // Accelerometer
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along X-axis'),
-                Text('$x m/s^2'),
-              ],
+              children: <Widget>[const Text('Along X-axis'), Text('$x m/s^2')],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along Y-axis'),
-                Text('$y m/s^2'),
-              ],
+              children: <Widget>[const Text('Along Y-axis'), Text('$y m/s^2')],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along Z-axis'),
-                Text('$z m/s^2'),
-              ],
-            )
+              children: <Widget>[const Text('Along Z-axis'), Text('$z m/s^2')],
+            ),
           ]),
         ),
         padding: const EdgeInsets.only(
-            left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -299,13 +245,14 @@ class Accelerometer {
 class UncalibratedAccelerometer {
   // type 35
   UncalibratedAccelerometer(
-      this.sensor,
-      this.xUncalib,
-      this.yUncalib,
-      this.zUnclaib,
-      this.estimatedXBias,
-      this.estimatedYBias,
-      this.estimatedZBias);
+    this.sensor,
+    this.xUncalib,
+    this.yUncalib,
+    this.zUnclaib,
+    this.estimatedXBias,
+    this.estimatedYBias,
+    this.estimatedZBias,
+  );
   SensorInfoHolder sensor;
   String xUncalib;
   String yUncalib;
@@ -316,7 +263,6 @@ class UncalibratedAccelerometer {
   Widget getCard() {
     return CustomCard(
       // Uncalibrated Accelerometer
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
@@ -365,7 +311,11 @@ class UncalibratedAccelerometer {
           ]),
         ),
         padding: const EdgeInsets.only(
-            left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -381,35 +331,29 @@ class Gravity {
   Widget getCard() {
     return CustomCard(
       // Gravity
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along X-axis'),
-                Text('$x m/s^2'),
-              ],
+              children: <Widget>[const Text('Along X-axis'), Text('$x m/s^2')],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along Y-axis'),
-                Text('$y m/s^2'),
-              ],
+              children: <Widget>[const Text('Along Y-axis'), Text('$y m/s^2')],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along Z-axis'),
-                Text('$z m/s^2'),
-              ],
+              children: <Widget>[const Text('Along Z-axis'), Text('$z m/s^2')],
             ),
           ]),
         ),
         padding: const EdgeInsets.only(
-            left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -425,35 +369,29 @@ class LinearAcceleration {
   Widget getCard() {
     return CustomCard(
       // Linear Acceleration
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along X-axis'),
-                Text('$x m/s^2'),
-              ],
+              children: <Widget>[const Text('Along X-axis'), Text('$x m/s^2')],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along Y-axis'),
-                Text('$y m/s^2'),
-              ],
+              children: <Widget>[const Text('Along Y-axis'), Text('$y m/s^2')],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along Z-axis'),
-                Text('$z m/s^2'),
-              ],
+              children: <Widget>[const Text('Along Z-axis'), Text('$z m/s^2')],
             ),
           ]),
         ),
         padding: const EdgeInsets.only(
-            left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -474,29 +412,24 @@ class MagneticField {
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along X-axis'),
-                Text('$x uT'),
-              ],
+              children: <Widget>[const Text('Along X-axis'), Text('$x uT')],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along Y-axis'),
-                Text('$y uT'),
-              ],
+              children: <Widget>[const Text('Along Y-axis'), Text('$y uT')],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                const Text('Along Z-axis'),
-                Text('$z uT'),
-              ],
+              children: <Widget>[const Text('Along Z-axis'), Text('$z uT')],
             ),
           ]),
         ),
         padding: const EdgeInsets.only(
-            left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -512,35 +445,29 @@ class OrientationSensor {
   Widget getCard() {
     return CustomCard(
       // Orientation Sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Azimuth'),
-                Text(azimuth),
-              ],
+              children: <Widget>[Text('Azimuth'), Text(azimuth)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Pitch'),
-                Text(pitch),
-              ],
+              children: <Widget>[Text('Pitch'), Text(pitch)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Roll'),
-                Text(roll),
-              ],
+              children: <Widget>[Text('Roll'), Text(roll)],
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -548,8 +475,12 @@ class OrientationSensor {
 
 class Gyroscope {
   // type 4
-  Gyroscope(this.sensor, this.angularSpeedAroundX, this.angularSpeedAroundY,
-      this.angularSpeedAroundZ);
+  Gyroscope(
+    this.sensor,
+    this.angularSpeedAroundX,
+    this.angularSpeedAroundY,
+    this.angularSpeedAroundZ,
+  );
   SensorInfoHolder sensor;
   String angularSpeedAroundX;
   String angularSpeedAroundY;
@@ -557,7 +488,6 @@ class Gyroscope {
   Widget getCard() {
     return CustomCard(
       // Gyroscope
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
@@ -584,8 +514,12 @@ class Gyroscope {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -594,13 +528,14 @@ class Gyroscope {
 class UncalibratedGyroscope {
   // type 16
   UncalibratedGyroscope(
-      this.sensor,
-      this.angularSpeedAroundX,
-      this.angularSpeedAroundY,
-      this.angularSpeedAroundZ,
-      this.estimatedDriftAroundX,
-      this.estimatedDriftAroundY,
-      this.estimatedDriftAroundZ);
+    this.sensor,
+    this.angularSpeedAroundX,
+    this.angularSpeedAroundY,
+    this.angularSpeedAroundZ,
+    this.estimatedDriftAroundX,
+    this.estimatedDriftAroundY,
+    this.estimatedDriftAroundZ,
+  );
   SensorInfoHolder sensor;
   String angularSpeedAroundX;
   String angularSpeedAroundY;
@@ -611,7 +546,6 @@ class UncalibratedGyroscope {
   Widget getCard() {
     return CustomCard(
       // Uncalibrated Gyroscope
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
@@ -659,8 +593,12 @@ class UncalibratedGyroscope {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -674,21 +612,21 @@ class HeartBeat {
   Widget getCard() {
     return CustomCard(
       // HeartBeat Sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Confidence'),
-                Text(confidence),
-              ],
+              children: <Widget>[Text('Confidence'), Text(confidence)],
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -702,7 +640,6 @@ class AmbientLight {
   Widget getCard() {
     return CustomCard(
       // Ambient Light Sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
@@ -715,8 +652,12 @@ class AmbientLight {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -730,7 +671,6 @@ class AtmosphericPressure {
   Widget getCard() {
     return CustomCard(
       // Atmospheric Pressure
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
@@ -743,8 +683,12 @@ class AtmosphericPressure {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -758,7 +702,6 @@ class Proximity {
   Widget getCard() {
     return CustomCard(
       // Proximity Sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
@@ -771,8 +714,12 @@ class Proximity {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -780,8 +727,14 @@ class Proximity {
 
 class RotationVector {
   // type 11
-  RotationVector(this.sensor, this.x, this.y, this.z, this.someVal,
-      this.estimatedHeadingAccuracy);
+  RotationVector(
+    this.sensor,
+    this.x,
+    this.y,
+    this.z,
+    this.someVal,
+    this.estimatedHeadingAccuracy,
+  );
   SensorInfoHolder sensor;
   String x;
   String y;
@@ -791,37 +744,24 @@ class RotationVector {
   Widget getCard() {
     return CustomCard(
       // Rotation Vector Sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('X * Sin(\u{03b8}/2)'),
-                Text(x),
-              ],
+              children: <Widget>[Text('X * Sin(\u{03b8}/2)'), Text(x)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Y * Sin(\u{03b8}/2)'),
-                Text(y),
-              ],
+              children: <Widget>[Text('Y * Sin(\u{03b8}/2)'), Text(y)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Z * Sin(\u{03b8}/2)'),
-                Text(z),
-              ],
+              children: <Widget>[Text('Z * Sin(\u{03b8}/2)'), Text(z)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Cos(\u{03b8}/2)'),
-                Text(someVal),
-              ],
+              children: <Widget>[Text('Cos(\u{03b8}/2)'), Text(someVal)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -832,8 +772,12 @@ class RotationVector {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -841,8 +785,14 @@ class RotationVector {
 
 class GameRotationVector {
   // type 15
-  GameRotationVector(this.sensor, this.x, this.y, this.z, this.someVal,
-      this.estimatedHeadingAccuracy);
+  GameRotationVector(
+    this.sensor,
+    this.x,
+    this.y,
+    this.z,
+    this.someVal,
+    this.estimatedHeadingAccuracy,
+  );
   SensorInfoHolder sensor;
   String x;
   String y;
@@ -852,37 +802,24 @@ class GameRotationVector {
   Widget getCard() {
     return CustomCard(
       // Game Rotation Vector Sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('X * Sin(\u{03b8}/2)'),
-                Text(x),
-              ],
+              children: <Widget>[Text('X * Sin(\u{03b8}/2)'), Text(x)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Y * Sin(\u{03b8}/2)'),
-                Text(y),
-              ],
+              children: <Widget>[Text('Y * Sin(\u{03b8}/2)'), Text(y)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Z * Sin(\u{03b8}/2)'),
-                Text(z),
-              ],
+              children: <Widget>[Text('Z * Sin(\u{03b8}/2)'), Text(z)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Cos(\u{03b8}/2)'),
-                Text(someVal),
-              ],
+              children: <Widget>[Text('Cos(\u{03b8}/2)'), Text(someVal)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -893,8 +830,12 @@ class GameRotationVector {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -902,8 +843,14 @@ class GameRotationVector {
 
 class GeoMagneticRotationVector {
   // type 20
-  GeoMagneticRotationVector(this.sensor, this.x, this.y, this.z, this.someVal,
-      this.estimatedHeadingAccuracy);
+  GeoMagneticRotationVector(
+    this.sensor,
+    this.x,
+    this.y,
+    this.z,
+    this.someVal,
+    this.estimatedHeadingAccuracy,
+  );
   SensorInfoHolder sensor;
   String x;
   String y;
@@ -913,37 +860,24 @@ class GeoMagneticRotationVector {
   Widget getCard() {
     return CustomCard(
       // Geomagnetic Rotation Vector Sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('X * Sin(\u{03b8}/2)'),
-                Text(x),
-              ],
+              children: <Widget>[Text('X * Sin(\u{03b8}/2)'), Text(x)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Y * Sin(\u{03b8}/2)'),
-                Text(y),
-              ],
+              children: <Widget>[Text('Y * Sin(\u{03b8}/2)'), Text(y)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Z * Sin(\u{03b8}/2)'),
-                Text(z),
-              ],
+              children: <Widget>[Text('Z * Sin(\u{03b8}/2)'), Text(z)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Cos(\u{03b8}/2)'),
-                Text(someVal),
-              ],
+              children: <Widget>[Text('Cos(\u{03b8}/2)'), Text(someVal)],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -954,8 +888,12 @@ class GeoMagneticRotationVector {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -969,7 +907,6 @@ class RelativeHumidity {
   Widget getCard() {
     return CustomCard(
       // Relative Humidity
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
@@ -982,8 +919,12 @@ class RelativeHumidity {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -997,21 +938,21 @@ class AmbientRoomTemperature {
   Widget getCard() {
     return CustomCard(
       // Gravity
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Temperature'),
-                Text('$temperature C'),
-              ],
+              children: <Widget>[Text('Temperature'), Text('$temperature C')],
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -1030,44 +971,25 @@ class LowLatencyOffBodyDetect {
   Widget getCard() {
     return CustomCard(
       // Low latency off body detect sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text('Off Body State'),
-                Text(getStateText()),
-              ],
+              children: <Widget>[Text('Off Body State'), Text(getStateText())],
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
 }
-
-SensorInfoHolder getMeAnInstanceOfSensorInfoHolder(Map<String, String> data) {
-  return SensorInfoHolder(
-      data['name'],
-      data['type'],
-      data['vendorName'],
-      data['version'],
-      data['power'],
-      data['resolution'],
-      data['maxRange'],
-      data['maxDelay'],
-      data['minDelay'],
-      data['reportingMode'],
-      data['isWakeup'],
-      data['isDynamic'],
-      data['highestDirectReportRateValue'],
-      data['fifoMaxEventCount'],
-      data['fifoReservedEventCount']);
-} // g
 
 class MotionDetect {
   // type 30
@@ -1082,7 +1004,6 @@ class MotionDetect {
   Widget getCard() {
     return CustomCard(
       // Motion detect sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
@@ -1095,8 +1016,12 @@ class MotionDetect {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }
@@ -1117,7 +1042,6 @@ class StationaryDetect {
   Widget getCard() {
     return CustomCard(
       // Motion detect sensor
-
       child: Container(
         child: Column(
           children: sensor.appendThem([
@@ -1130,8 +1054,12 @@ class StationaryDetect {
             ),
           ]),
         ),
-        padding:
-            EdgeInsets.only(left: 10.0, right: 10.0, top: 12.0, bottom: 12.0),
+        padding: EdgeInsets.only(
+          left: 10.0,
+          right: 10.0,
+          top: 12.0,
+          bottom: 12.0,
+        ),
       ),
     );
   }

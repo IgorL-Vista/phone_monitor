@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 class PurchasesController extends GetxController {
@@ -7,10 +6,16 @@ class PurchasesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    Purchases.addPurchaserInfoUpdateListener((purchaserInfo) async {
-      final purchasesInfo = await Purchases.getPurchaserInfo();
-      final entitlements = purchasesInfo.entitlements.active.values.toList();
-      paid(entitlements.isEmpty ? false : true);
-    });
+    Purchases.addCustomerInfoUpdateListener(_updateCustomerInfo);
+  }
+
+  void _updateCustomerInfo(CustomerInfo info) {
+    paid(info.entitlements.active.isNotEmpty);
+  }
+
+  @override
+  void onClose() {
+    Purchases.removeCustomerInfoUpdateListener(_updateCustomerInfo);
+    super.onClose();
   }
 }

@@ -1,42 +1,50 @@
 import 'dart:math';
 
 class DisplayInfo {
-  String name;
-  int heightPixels;
-  int widthPixels;
-  double density;
-  int densityDpi;
-  double refreshRate;
-  double screenSize;
-  double scaledDensity;
-  double xdpi;
-  double ydpi;
-  bool isHrd;
+  DisplayInfo.fromJson(Map<String, dynamic> json)
+    : name = json['name'] as String,
+      heightPixels = json['heightPixels'] as int,
+      widthPixels = json['widthPixels'] as int,
+      density = (json['density'] as num).toDouble(),
+      densityDpi = json['densityDpi'] as int,
+      refreshRate = (json['refreshRate'] as num).toDouble(),
+      scaledDensity = (json['scaledDensity'] as num).toDouble(),
+      xdpi = (json['xdpi'] as num).toDouble(),
+      ydpi = (json['ydpi'] as num).toDouble(),
+      isHrd = json['isHdr'] as bool;
 
-  DisplayInfo();
+  final String name;
+  final int heightPixels;
+  final int widthPixels;
+  final double density;
+  final int densityDpi;
+  final double refreshRate;
+  final double scaledDensity;
+  final double xdpi;
+  final double ydpi;
+  final bool isHrd;
 
-  DisplayInfo.fromJson(Map<String, dynamic> json) {
-    name = json['name'];
-    isHrd = json['isHdr'];
-    density = json['density'];
-    densityDpi = json['densityDpi'];
-    heightPixels = json['heightPixels'];
-    widthPixels = json['widthPixels'];
-    scaledDensity = json['scaledDensity'];
-    xdpi = json['xdpi'];
-    ydpi = json['ydpi'];
-    refreshRate = json['refreshRate'];
-    screenSize = calcScreenSize(this);
+  double? get screenSize {
+    if (xdpi <= 0 || ydpi <= 0 || !xdpi.isFinite || !ydpi.isFinite) {
+      return null;
+    }
+    final width = widthPixels / xdpi;
+    final height = heightPixels / ydpi;
+    return double.parse(
+      sqrt(width * width + height * height).toStringAsPrecision(2),
+    );
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    return data;
-  }
-
-  double calcScreenSize(DisplayInfo displayInfo) {
-    double x = pow(displayInfo.widthPixels / displayInfo.xdpi, 2);
-    double y = pow(displayInfo.heightPixels / displayInfo.ydpi, 2);
-    return double.parse(sqrt(x + y).toStringAsPrecision(2));
-  }
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'heightPixels': heightPixels,
+    'widthPixels': widthPixels,
+    'density': density,
+    'densityDpi': densityDpi,
+    'refreshRate': refreshRate,
+    'scaledDensity': scaledDensity,
+    'xdpi': xdpi,
+    'ydpi': ydpi,
+    'isHdr': isHrd,
+  };
 }
