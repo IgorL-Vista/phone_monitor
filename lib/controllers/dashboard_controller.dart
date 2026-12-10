@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'package:battery_info/battery_info_plugin.dart';
-import 'package:device_info/device_info.dart';
-import 'package:disk_space/disk_space.dart';
+import 'package:battery_info_v2/battery_info_plugin.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:disk_space_plus/disk_space_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:phone_monitor/models/dashboard_wrapper.dart';
 import 'package:phone_monitor/utils/native_comms.dart';
@@ -9,13 +10,14 @@ import 'package:phone_monitor/utils/native_comms.dart';
 class DashboardController extends GetxController {
   static DashboardController get to => Get.find();
   final deviceInfoPlugin = DeviceInfoPlugin().androidInfo;
-  final Rx<AndroidDeviceInfo> _deviceInfo = Rx<AndroidDeviceInfo>(null);
-  AndroidDeviceInfo get deviceInfo => _deviceInfo.value;
-  set deviceInfo(AndroidDeviceInfo value) {
+  final _diskSpace = DiskSpacePlus();
+  final Rx<AndroidDeviceInfo?> _deviceInfo = Rx<AndroidDeviceInfo?>(null);
+  AndroidDeviceInfo? get deviceInfo => _deviceInfo.value;
+  set deviceInfo(AndroidDeviceInfo? value) {
     _deviceInfo.value = value;
   }
 
-  Timer _timer;
+  Timer? _timer;
   double totalPhysicalMemory = 0;
   double totalDiskSpace = 0;
 
@@ -32,58 +34,98 @@ class DashboardController extends GetxController {
     super.onInit();
     deviceInfo = await deviceInfoPlugin;
     totalPhysicalMemory = await NativeComms.getTotalMemory();
-    totalDiskSpace = (await DiskSpace.getTotalDiskSpace / 1024).toPrecision(2);
+    final totalDiskSpaceMb = await _diskSpace.getTotalDiskSpace;
+    if (totalDiskSpaceMb == null) {
+      debugPrint('Unable to retrieve total disk space.');
+      return;
+    }
+    totalDiskSpace = (totalDiskSpaceMb / 1024).toPrecision(2);
     var display = await NativeComms.getDisplayData();
     var battery = await BatteryInfoPlugin().androidBatteryInfo;
+    if (isClosed) return;
     wrapper.update((value) {
+      if (value == null) return;
       value.display = display;
-      value.battery = battery;
+      if (battery != null) {
+        value.battery = battery;
+      } else {
+        debugPrint('Unable to retrieve battery information.');
+      }
     });
-    _timer = Timer.periodic(Duration(seconds: 1), dashboardHandler);
+    _timer = Timer.periodic(const Duration(seconds: 1), dashboardHandler);
   }
 
   /// This handles the retrieval of the Dashboard relevant information,
   /// such as RAM memory, storage and battery life
-  void dashboardHandler(timer) async {
+  void dashboardHandler(Timer timer) async {
+    if (totalPhysicalMemory <= 0 || totalDiskSpace <= 0) {
+      debugPrint('Unable to calculate usage: invalid device capacity.');
+      return;
+    }
     var totalVirtualAvailable = await NativeComms.getAvailableMemory();
+    if (totalVirtualAvailable < 0 || !totalVirtualAvailable.isFinite) {
+      debugPrint('Unable to retrieve available memory.');
+      return;
+    }
     var totalMemoryUsedInPersent = calcMemoryUsage(
-        totalPhysicalMemory, (totalPhysicalMemory - totalVirtualAvailable));
-    final totalDiskSpaceAvailable =
-        (await DiskSpace.getFreeDiskSpace / 1024).toPrecision(2);
-    var diskSpaceUsedInPersent =
-        await calcDiskSpaceUsed(totalDiskSpace, totalDiskSpaceAvailable);
+      totalPhysicalMemory,
+      (totalPhysicalMemory - totalVirtualAvailable),
+    );
+    final freeDiskSpaceMb = await _diskSpace.getFreeDiskSpace;
+    if (freeDiskSpaceMb == null || freeDiskSpaceMb < 0) {
+      debugPrint('Unable to retrieve free disk space.');
+      return;
+    }
+    final totalDiskSpaceAvailable = (freeDiskSpaceMb / 1024).toPrecision(2);
+    var diskSpaceUsedInPersent = await calcDiskSpaceUsed(
+      totalDiskSpace,
+      totalDiskSpaceAvailable,
+    );
     var battery = await BatteryInfoPlugin().androidBatteryInfo;
+    if (isClosed) return;
 
     /// Runs an update on the [DashboardWrapper.obs]
     wrapper.update((value) {
+      if (value == null) return;
       // RAM memory
       value.totalRamUsage = totalMemoryUsedInPersent;
       value.totalSpaceAvailable = totalPhysicalMemory;
 
       // Disk space
-      value.diskSpaceUsed =
-          (totalDiskSpace - totalDiskSpaceAvailable).toPrecision(2);
+      value.diskSpaceUsed = (totalDiskSpace - totalDiskSpaceAvailable)
+          .toPrecision(2);
       value.diskSpaceUsedInPersent = diskSpaceUsedInPersent;
       value.totalDiskSpaceAvailable = totalDiskSpaceAvailable;
-      value.battery = battery;
+      if (battery != null) {
+        value.battery = battery;
+      } else {
+        debugPrint('Unable to retrieve battery information.');
+      }
     });
   }
 
   @override
-  Future<void> onClose() async {
+  void onClose() {
+    _timer?.cancel();
     super.onClose();
-    _timer.cancel();
-    _timer = null;
   }
 }
 
 /// Calculate disk space used from [total] and [free]
 Future<int> calcDiskSpaceUsed(double total, double free) async {
+  if (!total.isFinite || total <= 0 || !free.isFinite) {
+    throw ArgumentError('Disk capacity must be positive and finite.');
+  }
   final used = total - free;
   return used * 100 ~/ total;
 }
 
 /// Calculate current memory usagr from [totalPhysicalMemory] and [virtualMemory]
 int calcMemoryUsage(double totalPhysicalMemory, double virtualMemory) {
+  if (!totalPhysicalMemory.isFinite ||
+      totalPhysicalMemory <= 0 ||
+      !virtualMemory.isFinite) {
+    throw ArgumentError('Memory capacity must be positive and finite.');
+  }
   return virtualMemory * 100 ~/ totalPhysicalMemory;
 }

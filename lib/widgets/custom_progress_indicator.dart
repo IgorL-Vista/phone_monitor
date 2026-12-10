@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-enum ProgressIndicatorType {
-  circular,
-  linear,
-}
+enum ProgressIndicatorType { circular, linear }
 
 class CustomProgressIndicator extends StatefulWidget {
-  const CustomProgressIndicator({Key key, this.type, this.value})
-      : super(key: key);
+  const CustomProgressIndicator({
+    super.key,
+    required this.type,
+    required this.value,
+  });
 
   final ProgressIndicatorType type;
   final double value;
@@ -20,10 +20,8 @@ class CustomProgressIndicator extends StatefulWidget {
 
 class _CustomProgressIndicatorState extends State<CustomProgressIndicator>
     with SingleTickerProviderStateMixin {
-  AnimationController _controller;
-  Tween<double> _animation;
-  Animation<double> curve;
-  double value;
+  late final AnimationController _controller;
+  late Tween<double> _animation;
 
   @override
   void initState() {
@@ -34,10 +32,6 @@ class _CustomProgressIndicatorState extends State<CustomProgressIndicator>
       animationBehavior: AnimationBehavior.preserve,
     )..forward();
 
-    curve = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    );
     _animation = Tween<double>(begin: 0, end: widget.value);
   }
 
@@ -45,12 +39,9 @@ class _CustomProgressIndicatorState extends State<CustomProgressIndicator>
   void didUpdateWidget(CustomProgressIndicator oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    double beginValue = _animation?.evaluate(curve) ?? oldWidget?.value ?? 0;
+    final beginValue = _animation.evaluate(_controller);
 
-    _animation = Tween<double>(
-      begin: beginValue,
-      end: widget.value ?? 1,
-    );
+    _animation = Tween<double>(begin: beginValue, end: widget.value);
     _controller
       ..value = 0
       ..forward();
@@ -58,15 +49,16 @@ class _CustomProgressIndicatorState extends State<CustomProgressIndicator>
 
   @override
   void dispose() {
-    _controller.stop();
+    _controller.dispose();
     super.dispose();
   }
 
-  Widget _buildIndicator(BuildContext context, Widget child) {
+  Widget _buildIndicator(BuildContext context, Widget? child) {
     switch (widget.type) {
       case ProgressIndicatorType.circular:
         return CircularProgressIndicator(
-            value: _animation.evaluate(_controller));
+          value: _animation.evaluate(_controller),
+        );
       case ProgressIndicatorType.linear:
         return ClipRRect(
           borderRadius: BorderRadius.circular(20),
@@ -79,16 +71,11 @@ class _CustomProgressIndicatorState extends State<CustomProgressIndicator>
             valueColor: AlwaysStoppedAnimation<Color>(Get.theme.primaryColor),
           ),
         );
-      default:
-        return Container();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: _buildIndicator,
-    );
+    return AnimatedBuilder(animation: _controller, builder: _buildIndicator);
   }
 }

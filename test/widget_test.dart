@@ -1,30 +1,22 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility that Flutter provides. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:phone_monitor/main.dart';
+import 'package:get/get.dart';
+import 'package:phone_monitor/widgets/feedback_form.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(MyApp());
+  testWidgets('feedback form validates name and email', (tester) async {
+    await tester.pumpWidget(
+      const GetMaterialApp(home: Scaffold(body: FeedbackForm())),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    final form = tester.state<FormState>(find.byType(Form));
+    expect(form.validate(), isFalse);
     await tester.pump();
+    expect(find.text('Please enter your name'), findsOneWidget);
+    expect(find.text('Please enter valid email'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), 'Test');
+    await tester.enterText(find.byType(TextFormField).at(1), 'test@example.com');
+    expect(form.validate(), isTrue);
   });
 }

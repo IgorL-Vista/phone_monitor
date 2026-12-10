@@ -5,32 +5,39 @@ import 'package:phone_monitor/utils/ad_manager.dart';
 import 'hardware_description.dart';
 
 class System extends StatefulWidget {
-  const System({Key key}) : super(key: key);
+  const System({super.key});
 
   @override
   _SystemState createState() => _SystemState();
 }
 
 class _SystemState extends State<System> {
-  BannerAd _bannerAd;
+  late final BannerAd _bannerAd;
   bool _isBannerAdReady = false;
+  bool _adDisposed = false;
   @override
   void initState() {
     super.initState();
-    _bannerAd = AdManager.loadSmallBanner(() {
-      setState(() {
-        _isBannerAdReady = true;
-      });
-    }, (ad, err) {
-      _isBannerAdReady = false;
-      ad.dispose();
-    });
+    _bannerAd = AdManager.loadSmallBanner(
+      () {
+        if (!mounted) return;
+        setState(() {
+          _isBannerAdReady = true;
+        });
+      },
+      (ad, err) {
+        if (!mounted) return;
+        _isBannerAdReady = false;
+        _adDisposed = true;
+        ad.dispose();
+      },
+    );
     _bannerAd.load();
   }
 
   @override
   void dispose() {
-    _bannerAd.dispose();
+    if (!_adDisposed) _bannerAd.dispose();
     super.dispose();
   }
 
